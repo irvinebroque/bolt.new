@@ -7,20 +7,24 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "deploy": "npm run build && wrangler pages deploy",
+    "deploy": "remix vite:build && cf deploy",
+    "deploy:pages": "remix vite:build && wrangler pages deploy",
     "build": "remix vite:build",
     "dev": "remix vite:dev",
     "test": "vitest --run",
     "test:watch": "vitest",
     "lint": "eslint --cache --cache-location ./node_modules/.cache/eslint .",
     "lint:fix": "npm run lint -- --fix",
-    "start": "bindings=$(./bindings.sh) && wrangler pages dev ./build/client $bindings",
+    "start": "cf dev",
+    "start:pages": "bindings=$(./bindings.sh) && wrangler pages dev ./build/client $bindings",
     "typecheck": "tsc",
-    "typegen": "wrangler types",
-    "preview": "pnpm run build && pnpm run start"
+    "typegen": "cf workers types --no-include-runtime",
+    "typegen:pages": "wrangler types",
+    "preview": "pnpm run build && pnpm run start",
+    "preview:pages": "pnpm run build && pnpm run start:pages"
   },
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=22.18.0"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^0.0.39",
@@ -83,6 +87,7 @@
     "@types/diff": "^5.2.1",
     "@types/react": "^18.2.20",
     "@types/react-dom": "^18.2.7",
+    "cf": "1.0.0-rc.7",
     "fast-glob": "^3.3.2",
     "is-ci": "^3.0.1",
     "node-fetch": "^3.3.2",
@@ -95,7 +100,7 @@
     "vite-plugin-optimize-css-modules": "^1.1.0",
     "vite-tsconfig-paths": "^4.3.2",
     "vitest": "^2.0.1",
-    "wrangler": "^3.63.2",
+    "wrangler": "^4.171.0",
     "zod": "^3.23.8"
   },
   "resolutions": {
