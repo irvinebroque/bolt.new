@@ -25,8 +25,9 @@ The [WebContainer API](https://webcontainers.io) is free for personal and open s
 ### Remix App
 
 Bolt is built with [Remix](https://remix.run/) and
-deployed using [CloudFlare Pages](https://pages.cloudflare.com/) and
-[CloudFlare Workers](https://workers.cloudflare.com/).
+deployed using [Cloudflare Workers](https://workers.cloudflare.com/) (with
+[Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)) or
+[Cloudflare Pages](https://pages.cloudflare.com/).
 
 ### AI SDK Integration
 
@@ -39,7 +40,7 @@ Take a look at how [Bolt uses the AI SDK](https://github.com/stackblitz/bolt.new
 
 Before you begin, ensure you have the following installed:
 
-- Node.js (v20.15.1)
+- Node.js (v22.18+ or latest LTS, required by the [`cf` CLI](https://developers.cloudflare.com/cf/))
 - pnpm (v9.4.0)
 
 ## Setup
@@ -74,12 +75,16 @@ VITE_LOG_LEVEL=debug
 
 - `pnpm run dev`: Starts the development server.
 - `pnpm run build`: Builds the project.
-- `pnpm run start`: Runs the built application locally using Wrangler Pages. This script uses `bindings.sh` to set up necessary bindings so you don't have to duplicate environment variables.
-- `pnpm run preview`: Builds the project and then starts it locally, useful for testing the production build. Note, HTTP streaming currently doesn't work as expected with `wrangler pages dev`.
+- `pnpm run start`: Runs the built application locally on the Cloudflare Workers runtime using `cf dev` (automatically loads environment variables from `.env.local`).
+- `pnpm run preview`: Builds the project and then starts it locally with `cf dev`, useful for testing the production build including HTTP streaming.
 - `pnpm test`: Runs the test suite using Vitest.
 - `pnpm run typecheck`: Runs TypeScript type checking.
-- `pnpm run typegen`: Generates TypeScript types using Wrangler.
-- `pnpm run deploy`: Builds the project and deploys it to Cloudflare Pages.
+- `pnpm run typegen`: Generates TypeScript types from [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) using `cf workers types`.
+- `pnpm run deploy`: Builds the project and deploys it to Cloudflare Workers using `cf deploy`.
+- `pnpm run start:pages`: Runs the built application locally using Wrangler Pages. This script uses `bindings.sh` to set up necessary bindings so you don't have to duplicate environment variables.
+- `pnpm run preview:pages`: Builds the project and then starts it locally using Wrangler Pages. Note, HTTP streaming currently doesn't work as expected with `wrangler pages dev`.
+- `pnpm run typegen:pages`: Generates TypeScript types using Wrangler.
+- `pnpm run deploy:pages`: Builds the project and deploys it to Cloudflare Pages.
 
 ## Development
 
@@ -101,10 +106,36 @@ pnpm test
 
 ## Deployment
 
-To deploy the application to Cloudflare Pages:
+### Cloudflare Workers
+
+Bolt is configured for [Cloudflare Workers](https://workers.cloudflare.com/) using the [`cf` CLI](https://developers.cloudflare.com/cf/), `cloudflare.config.ts`, and `worker.ts` (serving `./build/client` via [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)).
+
+1. Authenticate with Cloudflare (if you haven't already):
+
+```bash
+pnpm exec cf auth login
+```
+
+2. Build and deploy the Worker, uploading your `ANTHROPIC_API_KEY` secret from `.env.local` on first deploy:
+
+```bash
+pnpm run deploy --secrets-file .env.local
+```
+
+On subsequent deploys (once `ANTHROPIC_API_KEY` is configured on the Worker), run:
 
 ```bash
 pnpm run deploy
+```
+
+You can also deploy automatically from Git using [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) (setting `ANTHROPIC_API_KEY` as a secret in your Worker settings), or from CI with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (see [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+
+### Cloudflare Pages
+
+To deploy the application to Cloudflare Pages:
+
+```bash
+pnpm run deploy:pages
 ```
 
 Make sure you have the necessary permissions and Wrangler is correctly configured for your Cloudflare account.
