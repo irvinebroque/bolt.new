@@ -40,7 +40,7 @@ Take a look at how [Bolt uses the AI SDK](https://github.com/stackblitz/bolt.new
 
 Before you begin, ensure you have the following installed:
 
-- Node.js (v22.18+ or latest LTS, required by the [`cf` CLI](https://developers.cloudflare.com/cf/))
+- Node.js (latest patch of a supported LTS release, as required by the [`cf` CLI](https://developers.cloudflare.com/cf/))
 - pnpm (v9.4.0)
 
 ## Setup
@@ -116,10 +116,10 @@ Bolt is configured for [Cloudflare Workers](https://workers.cloudflare.com/) usi
 pnpm exec cf auth login
 ```
 
-2. Build and deploy the Worker, uploading your `ANTHROPIC_API_KEY` secret from `.env.local` on first deploy:
+2. Build and deploy the Worker, uploading your `ANTHROPIC_API_KEY` secret from a gitignored `.env.secrets` file containing only that key on first deploy:
 
 ```bash
-pnpm run deploy --secrets-file .env.local
+pnpm run deploy --secrets-file .env.secrets
 ```
 
 On subsequent deploys (once `ANTHROPIC_API_KEY` is configured on the Worker), run:
